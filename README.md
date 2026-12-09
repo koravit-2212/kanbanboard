@@ -127,7 +127,7 @@ For setting up the project locally, see the [development section](https://docs.p
 
 ### Clone และรันแบบใช้งานปกติ
 
-```powershell
+```powershell ..
 git clone <URL-ของ-Git-Repository>
 cd kanbanboard
 docker compose up -d --build
