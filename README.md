@@ -116,3 +116,77 @@ For setting up the project locally, see the [development section](https://docs.p
 **Thanks to all our contributors!**
 
 [![Contributors](https://contrib.rocks/image?repo=plankanban/planka)](https://github.com/plankanban/planka/graphs/contributors)
+
+## วิธีรันโปรเจกต์บนเครื่องอื่น (ภาษาไทย)
+
+### สิ่งที่ต้องติดตั้ง
+
+- Docker Desktop และเปิดใช้งาน Docker Engine
+- Git
+- พอร์ต `3000` ต้องว่างสำหรับหน้าเว็บ และโหมดพัฒนาจะใช้พอร์ต `1337` ด้วย
+
+### Clone และรันแบบใช้งานปกติ
+
+```powershell
+git clone <URL-ของ-Git-Repository>
+cd kanbanboard
+docker compose up -d --build
+docker compose ps
+```
+
+เปิดผ่าน `http://localhost:3000`
+
+### รันโหมดพัฒนา
+
+```powershell
+git clone <URL-ของ-Git-Repository>
+cd kanbanboard
+docker compose -f docker-compose-dev.yml up -d --build
+docker compose -f docker-compose-dev.yml ps
+```
+
+โหมดพัฒนาใช้หน้าเว็บที่ `http://localhost:3000` และ server ที่ `http://localhost:1337`
+ดู log ได้ด้วย:
+
+```powershell
+docker compose -f docker-compose-dev.yml logs -f
+```
+
+### สำคัญเกี่ยวกับรหัสลับและข้อมูล
+
+ก่อนรันเครื่องอื่นควรตรวจสอบและเปลี่ยนค่า `SECRET_KEY` ใน `docker-compose.yml` หรือ `docker-compose-dev.yml` โดยสร้างค่าสุ่มบน Windows:
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToHexString($bytes).ToLower()
+```
+
+นำผลลัพธ์ไปใส่แทน `SECRET_KEY` ของแต่ละเครื่อง ห้าม commit รหัสลับจริงและห้ามใช้ `SECRET_KEY` เดิมในเครื่องที่เปิดให้สาธารณะ
+
+Git จะเก็บเฉพาะโค้ดและไฟล์ตั้งค่า Docker volume ของฐานข้อมูลและไฟล์ที่อัปโหลดจะไม่ถูกส่งไปด้วยโดยอัตโนมัติ ดังนั้น:
+
+- เครื่องที่ยังไม่เคยรันหรือรันจากข้อมูลใหม่จะมีฐานข้อมูลว่าง ไม่มี username/password เดิม
+- username/password จะเหมือนเครื่องเดิมก็ต่อเมื่อ restore สำรองข้อมูล PostgreSQL และ data volume ของเครื่องเดิม
+- การ `git pull` หรือ clone จะไม่คัดลอกผู้ใช้ บอร์ด หรือไฟล์อัปโหลดจากเครื่องอื่น
+
+### สำรองและย้ายข้อมูล
+
+ระบบนี้มีสคริปต์สำรองใน Linux/macOS หรือ Git Bash:
+
+```bash
+BACKUP_PASSPHRASE='รหัสผ่านสำรองที่ปลอดภัย' ./docker-backup.sh
+```
+
+ห้ามใช้สคริปต์ตัวอย่างนี้โดยตรงกับชื่อ container ของ Docker development เพราะสคริปต์ใช้ชื่อตัวอย่าง `planka-planka-1` และ `planka-postgres-1` ขณะที่กำหนดชื่อโครงการนี้อาจเป็น `kanbanboard-postgres-1` และ `kanbanboard-planka-1`
+
+ไฟล์สำรองจะมีรหัสผ่านผู้ใช้ ประวัติบัญชี และข้อมูลสำคัญ ต้องเก็บเป็นความลับและควรเข้ารหัสก่อนส่งต่อ
+
+เครื่องใหม่ที่ restore สำรองข้อมูลจะได้ username/password และข้อมูลบอร์ดเดิม ส่วนเครื่องใหม่ที่ไม่ restore จะต้องสร้างผู้ดูแลระบบใหม่ โดยเพิ่มค่าต่อไปนี้ก่อนรันครั้งแรก:
+
+```yaml
+- DEFAULT_ADMIN_EMAIL=admin@example.com
+- DEFAULT_ADMIN_PASSWORD=เปลี่ยนรหัสผ่านทันที
+- DEFAULT_ADMIN_NAME=Administrator
+- DEFAULT_ADMIN_USERNAME=admin
+```

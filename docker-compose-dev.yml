@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile.dev
     image: planka-dev
     pull_policy: never
-    command: ["bash", "-c", "npm install && npm run db:init && npm start"]
+    command: [ "bash", "-c", "npm install && npm run db:init && npm start" ]
     restart: on-failure
     volumes:
       - ./server:/app
@@ -14,8 +14,7 @@ services:
     environment:
       - BASE_URL=http://localhost:1337
       - DATABASE_URL=postgresql://postgres@postgres/planka
-      - SECRET_KEY=notsecretkey
-
+      - SECRET_KEY=43e410b74094e9ea5fb7f5a716e1030f959622a0c1ca600c8c6792a2c36a43b98e834d9f743dea576ef9c189657ca59bb8212dfad8d33ea2b6d4946cffc64ad4
       # - LOG_LEVEL=warn
 
       # - TRUST_PROXY=true
@@ -83,7 +82,7 @@ services:
   planka-client:
     image: planka-dev
     pull_policy: never
-    command: ["bash", "-c", "npm install && npx vite --host"]
+    command: [ "bash", "-c", "npm install && npx vite --host" ]
     restart: on-failure
     volumes:
       - ./client:/app
@@ -102,11 +101,7 @@ services:
       - POSTGRES_DB=planka
       - POSTGRES_HOST_AUTH_METHOD=trust
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-planka} && psql -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-planka} -c 'SELECT 1'",
-        ]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-planka} && psql -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-planka} -c 'SELECT 1'" ]
       interval: 3s
       timeout: 5s
       retries: 15
